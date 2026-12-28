@@ -222,6 +222,7 @@ export class Realm extends Phaser.Scene {
     this.shadow.setPosition(p.x, this.shadow.getData('lock') ?? p.y - 2);
     this.follow();
     this.ground();
+    this.drift();
     G.save.played += Math.min(delta, 250);
     if (time > this.saveAt) { this.saveAt = time + 5000; G.collect(); if (!this.leaving) G.commit(); this.game.events.emit('favor'); }
     if (G.run) this.clock(delta);
@@ -281,13 +282,20 @@ export class Realm extends Phaser.Scene {
     const g = this.add.image(i.x, i.y - i.displayHeight * i.originY * up, 'glow').setTint(color).setBlendMode(ADD).setDepth(i.depth + 1).setScale(1.3).setAlpha(level.theme === 'world' ? 0.24 : 0.42);
     this.tweens.add({ targets: g, alpha: '*=0.6', scale: 1.1, duration: Phaser.Math.Between(300, 520), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
-  /** Motes in the air, fixed to the screen. */
+  /** Motes in the air. They hang in the world, so the camera moves past them. */
+  private motes!: Phaser.GameObjects.Particles.ParticleEmitter;
   private weather() {
     const color = { marble: 0x8fe8ff, ash: 0xff8a4a, gothic: 0xff7a3a, jade: 0x9ffff0, world: 0xfffbd0 }[level.theme];
-    this.add.particles(0, 0, 'dot', {
-      x: { onEmit: () => Math.random() * this.scale.width }, y: { onEmit: () => Math.random() * this.scale.height }, speedX: { min: -14, max: level.theme === 'world' ? 40 : 14 }, speedY: { min: level.theme === 'ash' ? -60 : -26, max: -6 }, lifespan: 6000,
+    const view = this.cameras.main.worldView;
+    this.motes = this.add.particles(0, 0, 'dot', {
+      x: { onEmit: () => view.x + Math.random() * view.width }, y: { onEmit: () => view.y + Math.random() * view.height }, speedX: { min: -14, max: level.theme === 'world' ? 40 : 14 }, speedY: { min: level.theme === 'ash' ? -60 : -26, max: -6 }, lifespan: 6000,
       scale: { min: 0.08, max: 0.22 }, alpha: { onEmit: () => 0, onUpdate: (_p, _k, t) => Math.sin(t * Math.PI) * 0.5 }, tint: color, blendMode: 'ADD', frequency: 160,
-    }).setScrollFactor(0).setDepth(6000);
+    }).setDepth(6000);
+  }
+  /** Motes left behind come back on the other side, just out of sight, so the air is never empty. */
+  private drift() {
+    const v = this.cameras.main.worldView, m = 80, w = v.width + 2 * m, h = v.height + 2 * m;
+    this.motes.forEachAlive((q) => { q.x = v.x - m + Phaser.Math.Wrap(q.x - v.x + m, 0, w); q.y = v.y - m + Phaser.Math.Wrap(q.y - v.y + m, 0, h); }, this);
   }
 
   prop(key: string, x: number, y: number, o: { z?: number; scale?: number; flip?: boolean; oy?: number; depth?: number; tint?: number } = {}) {

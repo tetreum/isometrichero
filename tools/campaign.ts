@@ -124,7 +124,12 @@ await finish({
     await resume(p); await inMap(p, 'keep'); await idle(p); await p.waitForTimeout(900);
     const go = async (x: number, y: number) => { const c = await js<{ x: number; y: number }>(p, `(() => { const w = s.cameras.main.worldView, k = s.scale.displaySize.width / w.width; return { x: ((${x} - ${y}) * 64 - w.x) * k, y: ((${x} + ${y}) * 32 - w.y) * k }; })()`); await p.mouse.click(c.x, c.y); };
     const pos = () => js<{ x: number; y: number }>(p, '({ ...G.state.pos })');
-    await go(17.4, 22); await p.waitForTimeout(500); await go(11.5, 22.5);
+    await go(17.4, 22); await p.waitForTimeout(150);
+    // The motes hang in the world: while the camera moves they hardly do, and the view never runs out of them
+    const air = () => js<{ cam: number; seen: number; at: number[] }>(p, `(() => { const c = s.cameras.main, v = c.worldView, at = []; let seen = 0; window.ids ??= new Map(); s.motes.forEachAlive((q) => { if (!ids.has(q)) ids.set(q, ids.size); at[ids.get(q)] = q.x; if (v.contains(q.x, q.y)) seen++; }, s); return { cam: c.scrollX, seen, at }; })()`);
+    const u = await air(); await p.waitForTimeout(350); const v = await air(), moved = u.at.flatMap((x, i) => (x != null && v.at[i] != null ? [Math.abs(v.at[i] - x)] : [])).sort((a, b) => a - b), cam = Math.abs(v.cam - u.cam);
+    console.log(`camera moved ${cam.toFixed(0)}, motes ${moved[moved.length >> 1].toFixed(0)}, in view ${u.seen} then ${v.seen}`);
+    assert.ok(cam > 25 && moved[moved.length >> 1] < cam / 3, 'motes move with the camera'); assert.ok(v.seen > 8, 'the air ran empty'); await go(11.5, 22.5);
     const t = Date.now(); await idle(p); const a = await pos();
     assert.ok(Math.hypot(a.x - 11.5, a.y - 22.5) < 0.1, `ended at ${JSON.stringify(a)}`); assert.ok(Date.now() - t < 2500, 'finished the old walk first');
     await js(p, `(s.tap(s.views.get('${foe.id}')), 0)`); await p.waitForTimeout(450); await go(12.5, 21); await idle(p); const b = await pos();
