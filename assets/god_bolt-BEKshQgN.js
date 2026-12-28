@@ -1,0 +1,1 @@
+var e=new URL(`god_bolt-D_W0mxp1.webp`,import.meta.url).href;export{e as default};

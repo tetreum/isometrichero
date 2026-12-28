@@ -1,0 +1,1 @@
+var e=new URL(`g_fountain-BVNzfKq6.webp`,import.meta.url).href;export{e as default};

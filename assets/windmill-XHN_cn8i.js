@@ -1,0 +1,1 @@
+var e=new URL(`windmill-CH4UteDJ.webp`,import.meta.url).href;export{e as default};

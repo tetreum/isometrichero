@@ -1,0 +1,1 @@
+var e=new URL(`w_firebox-D3II6VrF.webp`,import.meta.url).href;export{e as default};

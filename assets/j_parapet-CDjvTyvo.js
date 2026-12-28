@@ -1,0 +1,1 @@
+var e=new URL(`j_parapet-B59Y-jYG.webp`,import.meta.url).href;export{e as default};

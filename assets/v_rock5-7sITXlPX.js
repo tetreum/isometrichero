@@ -1,0 +1,1 @@
+var e=new URL(`v_rock5-CIH02cNg.webp`,import.meta.url).href;export{e as default};

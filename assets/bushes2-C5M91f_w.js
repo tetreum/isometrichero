@@ -1,0 +1,1 @@
+var e=new URL(`bushes2-D3WCkQvN.webp`,import.meta.url).href;export{e as default};

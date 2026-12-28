@@ -1,0 +1,1 @@
+var e=new URL(`stone_empty-Ce5SREl8.webp`,import.meta.url).href;export{e as default};

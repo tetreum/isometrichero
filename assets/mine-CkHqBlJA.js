@@ -1,0 +1,1 @@
+var e=new URL(`mine-DyL-3czM.webp`,import.meta.url).href;export{e as default};

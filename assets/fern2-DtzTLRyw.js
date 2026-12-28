@@ -1,0 +1,1 @@
+var e=new URL(`fern2-AxgrlAm9.webp`,import.meta.url).href;export{e as default};

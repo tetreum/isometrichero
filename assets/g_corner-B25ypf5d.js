@@ -1,0 +1,1 @@
+var e=new URL(`g_corner-Bs1Hv2f1.webp`,import.meta.url).href;export{e as default};

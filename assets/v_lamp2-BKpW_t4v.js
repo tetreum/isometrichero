@@ -1,0 +1,1 @@
+var e=new URL(`v_lamp2-DZN6kKZf.webp`,import.meta.url).href;export{e as default};

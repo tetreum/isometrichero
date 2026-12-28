@@ -1,0 +1,1 @@
+var e=new URL(`sword_stone-wNPhEXTm.webp`,import.meta.url).href;export{e as default};

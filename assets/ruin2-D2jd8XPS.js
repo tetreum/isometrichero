@@ -1,0 +1,1 @@
+var e=new URL(`ruin2-BECO_mV4.webp`,import.meta.url).href;export{e as default};

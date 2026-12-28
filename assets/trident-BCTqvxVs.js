@@ -1,0 +1,1 @@
+var e=new URL(`trident-v7JxOfKh.webp`,import.meta.url).href;export{e as default};

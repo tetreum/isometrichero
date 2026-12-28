@@ -1,0 +1,1 @@
+var e=new URL(`tentacle1-BmlCf9GH.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`g_fence_l-D-K8BdnJ.webp`,import.meta.url).href;export{e as default};

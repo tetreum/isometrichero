@@ -1,0 +1,1 @@
+var e=new URL(`relief-DK_S21WE.webp`,import.meta.url).href;export{e as default};

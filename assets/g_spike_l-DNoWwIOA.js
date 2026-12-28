@@ -1,0 +1,1 @@
+var e=new URL(`g_spike_l-BrCPN2Si.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`g_bones2-tNOcfuXt.webp`,import.meta.url).href;export{e as default};

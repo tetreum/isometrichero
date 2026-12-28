@@ -1,0 +1,1 @@
+var e=new URL(`g_basin-CVGF_YrJ.webp`,import.meta.url).href;export{e as default};

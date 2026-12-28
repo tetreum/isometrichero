@@ -1,0 +1,1 @@
+var e=new URL(`c_shrub-DbyKN3qO.webp`,import.meta.url).href;export{e as default};

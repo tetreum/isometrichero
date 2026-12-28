@@ -1,0 +1,1 @@
+var e=new URL(`c_rock2-PlumCGca.webp`,import.meta.url).href;export{e as default};

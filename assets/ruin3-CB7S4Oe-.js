@@ -1,0 +1,1 @@
+var e=new URL(`ruin3-CnQndkZ0.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`sails-CP_r-Na5.webp`,import.meta.url).href;export{e as default};

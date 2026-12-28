@@ -1,0 +1,1 @@
+var e=new URL(`v_crates-Y3YMvxT4.webp`,import.meta.url).href;export{e as default};

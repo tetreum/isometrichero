@@ -1,0 +1,1 @@
+var e=new URL(`fire_orange-Dsk0JmPH.webp`,import.meta.url).href;export{e as default};

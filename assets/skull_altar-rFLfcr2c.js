@@ -1,0 +1,1 @@
+var e=new URL(`skull_altar-XaM4QLKj.webp`,import.meta.url).href;export{e as default};

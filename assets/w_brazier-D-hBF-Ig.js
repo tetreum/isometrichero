@@ -1,0 +1,1 @@
+var e=new URL(`w_brazier-Dpil3dvy.webp`,import.meta.url).href;export{e as default};

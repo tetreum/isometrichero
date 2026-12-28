@@ -1,0 +1,1 @@
+var e=new URL(`c_logs-Cco2jzq2.webp`,import.meta.url).href;export{e as default};

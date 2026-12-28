@@ -1,0 +1,1 @@
+var e=new URL(`pot-BrBytlOx.webp`,import.meta.url).href;export{e as default};

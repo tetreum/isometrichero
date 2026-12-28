@@ -1,0 +1,1 @@
+var e=new URL(`v_fence2-BSFBmbz0.webp`,import.meta.url).href;export{e as default};

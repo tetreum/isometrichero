@@ -1,0 +1,1 @@
+var e=new URL(`god_torch-uGnK7IZP.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`column2-CnejKZTq.webp`,import.meta.url).href;export{e as default};

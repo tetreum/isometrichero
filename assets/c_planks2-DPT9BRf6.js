@@ -1,0 +1,1 @@
+var e=new URL(`c_planks2-a9k8bxXw.webp`,import.meta.url).href;export{e as default};

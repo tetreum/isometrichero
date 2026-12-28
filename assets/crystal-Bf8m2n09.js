@@ -1,0 +1,1 @@
+var e=new URL(`crystal-CLrZ63CR.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`obelisk-r3YdaPCb.webp`,import.meta.url).href;export{e as default};

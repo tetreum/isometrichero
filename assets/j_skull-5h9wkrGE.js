@@ -1,0 +1,1 @@
+var e=new URL(`j_skull-BplbOidx.webp`,import.meta.url).href;export{e as default};

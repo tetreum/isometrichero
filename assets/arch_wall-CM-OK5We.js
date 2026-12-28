@@ -1,0 +1,1 @@
+var e=new URL(`arch_wall-BAKV7Kve.webp`,import.meta.url).href;export{e as default};

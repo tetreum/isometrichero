@@ -1,0 +1,1 @@
+var e=new URL(`g_brazier-C3Oxd1fS.webp`,import.meta.url).href;export{e as default};

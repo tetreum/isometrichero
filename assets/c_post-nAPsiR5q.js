@@ -1,0 +1,1 @@
+var e=new URL(`c_post-Bf34xdmy.webp`,import.meta.url).href;export{e as default};

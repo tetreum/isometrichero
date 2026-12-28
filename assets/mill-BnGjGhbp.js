@@ -1,0 +1,1 @@
+var e=new URL(`mill-BmU6-hgK.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`climber-BOlc1oai.webp`,import.meta.url).href;export{e as default};

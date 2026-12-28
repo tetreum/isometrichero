@@ -1,0 +1,1 @@
+var e=new URL(`rockivy2-BmOfMAsT.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`torch_blue-DYT9d_eR.webp`,import.meta.url).href;export{e as default};

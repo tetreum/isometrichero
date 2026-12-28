@@ -1,0 +1,1 @@
+var e=new URL(`w_ruin-BwBmcjzf.webp`,import.meta.url).href;export{e as default};

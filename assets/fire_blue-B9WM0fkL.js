@@ -1,0 +1,1 @@
+var e=new URL(`fire_blue-CxQUEcvC.webp`,import.meta.url).href;export{e as default};

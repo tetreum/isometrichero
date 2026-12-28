@@ -1,0 +1,1 @@
+var e=new URL(`j_fall2-Cwx-Jti8.webp`,import.meta.url).href;export{e as default};

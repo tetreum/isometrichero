@@ -1,0 +1,1 @@
+var e=new URL(`c_crate_gold-CNtPUHTg.webp`,import.meta.url).href;export{e as default};

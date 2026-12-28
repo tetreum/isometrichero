@@ -1,0 +1,1 @@
+var e=new URL(`j_demon-G6yE1rGP.webp`,import.meta.url).href;export{e as default};

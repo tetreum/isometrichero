@@ -1,0 +1,1 @@
+var e=new URL(`v_fence-DB2iUSp9.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`w_temple-9i9Qgf5d.webp`,import.meta.url).href;export{e as default};

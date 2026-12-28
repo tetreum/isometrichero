@@ -1,0 +1,1 @@
+var e=new URL(`g_grate-D_idC6ON.webp`,import.meta.url).href;export{e as default};

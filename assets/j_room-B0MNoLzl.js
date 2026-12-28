@@ -1,0 +1,1 @@
+var e=new URL(`j_room-BTJg-RVE.webp`,import.meta.url).href;export{e as default};

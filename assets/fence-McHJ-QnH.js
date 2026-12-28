@@ -1,0 +1,1 @@
+var e=new URL(`fence-B2depGaz.webp`,import.meta.url).href;export{e as default};

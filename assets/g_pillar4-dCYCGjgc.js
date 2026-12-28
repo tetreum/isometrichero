@@ -1,0 +1,1 @@
+var e=new URL(`g_pillar4-Bto3RIa6.webp`,import.meta.url).href;export{e as default};

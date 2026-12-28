@@ -1,0 +1,1 @@
+var e=new URL(`g_gate-BKP9qe4J.webp`,import.meta.url).href;export{e as default};

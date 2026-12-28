@@ -1,0 +1,1 @@
+var e=new URL(`c_barrels-6HEQ1vHy.webp`,import.meta.url).href;export{e as default};

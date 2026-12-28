@@ -1,0 +1,1 @@
+var e=new URL(`god_spear-ZlmzYfEX.webp`,import.meta.url).href;export{e as default};

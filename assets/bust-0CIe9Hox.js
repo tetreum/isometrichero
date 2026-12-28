@@ -1,0 +1,1 @@
+var e=new URL(`bust-DG-FF-fS.webp`,import.meta.url).href;export{e as default};

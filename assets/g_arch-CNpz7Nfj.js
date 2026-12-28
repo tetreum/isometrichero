@@ -1,0 +1,1 @@
+var e=new URL(`g_arch-B-rjOdqM.webp`,import.meta.url).href;export{e as default};

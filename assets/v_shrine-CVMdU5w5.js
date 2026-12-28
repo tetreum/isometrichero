@@ -1,0 +1,1 @@
+var e=new URL(`v_shrine-CmK0icFb.webp`,import.meta.url).href;export{e as default};

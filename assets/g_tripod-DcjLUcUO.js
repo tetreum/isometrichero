@@ -1,0 +1,1 @@
+var e=new URL(`g_tripod-CSrh38pM.webp`,import.meta.url).href;export{e as default};

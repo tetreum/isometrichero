@@ -1,0 +1,1 @@
+var e=new URL(`g_bowl-bo_lRcl9.webp`,import.meta.url).href;export{e as default};

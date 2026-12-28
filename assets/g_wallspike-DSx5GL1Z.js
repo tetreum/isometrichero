@@ -1,0 +1,1 @@
+var e=new URL(`g_wallspike-IQKik10F.webp`,import.meta.url).href;export{e as default};

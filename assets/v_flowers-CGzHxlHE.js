@@ -1,0 +1,1 @@
+var e=new URL(`v_flowers-Ddtp5zja.webp`,import.meta.url).href;export{e as default};

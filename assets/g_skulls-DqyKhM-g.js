@@ -1,0 +1,1 @@
+var e=new URL(`g_skulls-C3jgBinv.webp`,import.meta.url).href;export{e as default};

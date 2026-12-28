@@ -1,0 +1,1 @@
+var e=new URL(`ivy-CoCRPO81.webp`,import.meta.url).href;export{e as default};

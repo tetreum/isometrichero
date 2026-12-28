@@ -1,0 +1,1 @@
+var e=new URL(`arch-BLi-1OEd.webp`,import.meta.url).href;export{e as default};

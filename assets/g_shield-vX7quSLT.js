@@ -1,0 +1,1 @@
+var e=new URL(`g_shield-DMHqOqM9.webp`,import.meta.url).href;export{e as default};

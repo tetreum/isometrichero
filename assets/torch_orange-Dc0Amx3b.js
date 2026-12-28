@@ -1,0 +1,1 @@
+var e=new URL(`torch_orange-BubCIW4S.webp`,import.meta.url).href;export{e as default};

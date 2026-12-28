@@ -1,0 +1,1 @@
+var e=new URL(`g_skel2-62a7GNZ_.webp`,import.meta.url).href;export{e as default};

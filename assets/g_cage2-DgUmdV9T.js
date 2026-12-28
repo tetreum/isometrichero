@@ -1,0 +1,1 @@
+var e=new URL(`g_cage2-DOoHbu-u.webp`,import.meta.url).href;export{e as default};

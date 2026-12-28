@@ -1,0 +1,1 @@
+var e=new URL(`arch_wall2-Bndc4rs-.webp`,import.meta.url).href;export{e as default};

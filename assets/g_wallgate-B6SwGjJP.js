@@ -1,0 +1,1 @@
+var e=new URL(`g_wallgate-BI9l1wMH.webp`,import.meta.url).href;export{e as default};

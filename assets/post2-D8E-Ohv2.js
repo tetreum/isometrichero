@@ -1,0 +1,1 @@
+var e=new URL(`post2-D2BbMypM.webp`,import.meta.url).href;export{e as default};

@@ -1,0 +1,1 @@
+var e=new URL(`g_chest_green-CMJ45_4X.webp`,import.meta.url).href;export{e as default};

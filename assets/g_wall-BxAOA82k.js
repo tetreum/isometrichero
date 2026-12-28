@@ -1,0 +1,1 @@
+var e=new URL(`g_wall-Imz4ZGV2.webp`,import.meta.url).href;export{e as default};

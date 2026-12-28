@@ -1,0 +1,1 @@
+var e=new URL(`rail2-CQrQOvQb.webp`,import.meta.url).href;export{e as default};

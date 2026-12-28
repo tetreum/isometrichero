@@ -1,0 +1,1 @@
+var e=new URL(`grapes1-Bioj_SF5.webp`,import.meta.url).href;export{e as default};

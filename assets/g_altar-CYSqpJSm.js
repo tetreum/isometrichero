@@ -1,0 +1,1 @@
+var e=new URL(`g_altar-Bk0_ujQ4.webp`,import.meta.url).href;export{e as default};

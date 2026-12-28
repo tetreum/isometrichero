@@ -1,0 +1,1 @@
+var e=new URL(`tent-D3mYGOYw.webp`,import.meta.url).href;export{e as default};

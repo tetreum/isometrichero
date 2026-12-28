@@ -1,0 +1,1 @@
+var e=new URL(`armor-CmDxv0Mw.webp`,import.meta.url).href;export{e as default};

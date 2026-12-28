@@ -1,0 +1,1 @@
+var e=new URL(`v_rock6-WuNxesoX.webp`,import.meta.url).href;export{e as default};

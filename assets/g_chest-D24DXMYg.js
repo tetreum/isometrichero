@@ -1,0 +1,1 @@
+var e=new URL(`g_chest-DW29r9GN.webp`,import.meta.url).href;export{e as default};
