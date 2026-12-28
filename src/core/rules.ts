@@ -1,4 +1,5 @@
-import type { Cell, Entity, Level } from './types.ts';
+import { KIND } from './sizes.ts';
+import type { Cell, Entity, Level, Solid } from './types.ts';
 
 /** `gone` holds everything that has happened: beaten enemies, taken items, story flags. */
 export interface State { power: number; pos: Cell; gone: Set<string>; bonus?: Bonus }
@@ -27,39 +28,132 @@ export function walkable(l: Level, gone: ReadonlySet<string>): Set<string> {
 }
 export const gateOpen = (guards: string[], gone: ReadonlySet<string>) => guards.every((g) => gone.has(g));
 
-/** Shortest walk between cells, or null when a gate or the void is in the way. Ends beside `to` when `beside` is set. */
-export function findPath(l: Level, gone: ReadonlySet<string>, from: Cell, to: Cell, beside = false): Cell[] | null {
-  const ok = walkable(l, gone);
-  const goal = key(to.x, to.y), start = key(from.x, from.y);
-  // A guard standing on its own closed cell can still be reached from next to it.
-  const near = (k: string) => {
-    if (!beside) return k === goal;
-    const [x, y] = k.split(',').map(Number);
-    return Math.abs(x - Math.floor(to.x)) + Math.abs(y - Math.floor(to.y)) <= 1;
+/** How far the hero's feet stay from an edge, in cells. Under a half, so every gap of one cell can be passed. */
+const ROOM = 0.4;
+/** Shortest walk as straight lines that only turn at corners, or null when a gate or the void is in the way. Starts after `from`.
+ * With `beside` it leads to `to`, or next to it when that stands on ground that cannot be walked on. */
+export function findPath(l: Level, gone: ReadonlySet<string>, from: Cell, to: Cell, beside = false, round: Solid[] = []): Cell[] | null {
+  const cells = [...walkable(l, gone), key(from.x, from.y)].map((k) => k.split(',').map(Number));
+  const x0 = Math.min(...cells.map((c) => c[0])) - 1, y0 = Math.min(...cells.map((c) => c[1])) - 1;
+  const w = Math.max(...cells.map((c) => c[0])) - x0 + 2, h = Math.max(...cells.map((c) => c[1])) - y0 + 2, grid = new Uint8Array(w * h);
+  for (const [x, y] of cells) grid[(y - y0) * w + x - x0] = 1;
+  const ok = (x: number, y: number) => x >= x0 && y >= y0 && x < x0 + w && y < y0 + h && grid[(y - y0) * w + x - x0] === 1;
+  /** The nearest spot in the same cell that keeps clear of the edges. */
+  const clear = (c: Cell): Cell => {
+    const i = Math.floor(c.x), j = Math.floor(c.y);
+    let x = c.x - i, y = c.y - j;
+    if (!ok(i - 1, j)) x = Math.max(x, ROOM);
+    if (!ok(i + 1, j)) x = Math.min(x, 1 - ROOM);
+    if (!ok(i, j - 1)) y = Math.max(y, ROOM);
+    if (!ok(i, j + 1)) y = Math.min(y, 1 - ROOM);
+    const sx = x < ROOM ? -1 : x > 1 - ROOM ? 1 : 0, sy = y < ROOM ? -1 : y > 1 - ROOM ? 1 : 0;
+    if (sx && sy && !ok(i + sx, j + sy)) {
+      const ax = sx < 0 ? ROOM : 1 - ROOM, ay = sy < 0 ? ROOM : 1 - ROOM;
+      if (Math.abs(ax - x) < Math.abs(ay - y)) x = ax; else y = ay;
+    }
+    return { x: i + x, y: j + y };
   };
-  const cost = new Map([[start, 0]]), prev = new Map<string, string>(), open = new Set([start]);
-  while (open.size) {
-    let cur = '', best = Infinity;
-    for (const k of open) if (cost.get(k)! < best) { best = cost.get(k)!; cur = k; }
-    open.delete(cur);
-    if (near(cur)) {
+  const solid = spare(round, from, beside ? to : null), hits = (a: Cell, b: Cell) => solid.some((s) => gap(a, b, s) < s.r - 1e-6);
+  /** Whether the straight line stays clear of every edge. */
+  const sees = (a: Cell, b: Cell) => {
+    if (hits(a, b)) return false;
+    if (a.x > b.x) [a, b] = [b, a];
+    const e = 1e-6, dx = b.x - a.x, y = (x: number) => a.y + ((b.y - a.y) * (Math.min(b.x, Math.max(a.x, x)) - a.x)) / dx;
+    for (let i = Math.floor(a.x - ROOM + e); i <= Math.floor(b.x + ROOM - e); i++) {
+      const p = dx < e ? a.y : y(i - ROOM), q = dx < e ? b.y : y(i + 1 + ROOM);
+      for (let j = Math.floor(Math.min(p, q) - ROOM + e); j <= Math.floor(Math.max(p, q) + ROOM - e); j++) if (!ok(i, j)) return false;
+    }
+    return true;
+  };
+  const i = Math.floor(to.x), j = Math.floor(to.y);
+  const ends = ok(i, j) ? [clear(to)] : beside ? [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => ok(i + a, j + b)).map(([a, b]) => clear({ x: i + a + 0.5, y: j + b + 0.5 })) : [];
+  // A tap on something solid means the nearest spot beside it
+  const under = beside ? undefined : solid.find((s) => ends.some((e) => Math.hypot(e.x - s.x, e.y - s.y) < s.r));
+  if (under) ends.splice(0, 9, ...ring(under).filter((q) => ok(Math.floor(q.x), Math.floor(q.y))).map(clear).filter((q) => !hits(q, q)).sort((a, b) => Math.hypot(a.x - to.x, a.y - to.y) - Math.hypot(b.x - to.x, b.y - to.y)).slice(0, 1));
+  if (!ends.length) return null;
+  // The only places worth turning at are the corners that stick out into the floor
+  const nodes = [clear(from), ...ends];
+  for (let x = x0 + 1; x < x0 + w; x++) for (let y = y0 + 1; y < y0 + h; y++) {
+    const shut = [[-1, -1], [0, -1], [-1, 0], [0, 0]].filter(([a, b]) => !ok(x + a, y + b));
+    if (shut.length === 1) nodes.push({ x: x + (shut[0][0] ? ROOM : -ROOM), y: y + (shut[0][1] ? ROOM : -ROOM) });
+  }
+  for (const s of solid) for (const q of ring(s)) if (ok(Math.floor(q.x), Math.floor(q.y)) && !hits(q, q) && sees(q, q)) nodes.push(q);
+  // Best first: the way so far plus the straight line that is left
+  const left = nodes.map((n) => Math.min(...ends.map((e) => Math.hypot(e.x - n.x, e.y - n.y))));
+  const cost = nodes.map((_, n) => (n ? Infinity : 0)), prev = nodes.map(() => 0), done = nodes.map(() => false);
+  for (;;) {
+    let cur = -1;
+    for (let n = 0; n < nodes.length; n++) if (!done[n] && cost[n] + left[n] < (cur < 0 ? Infinity : cost[cur] + left[cur])) cur = n;
+    if (cur < 0) return null;
+    if (cur >= 1 && cur <= ends.length) {
       const out: Cell[] = [];
-      for (let k: string | undefined = cur; k && k !== start; k = prev.get(k)) {
-        const [x, y] = k.split(',').map(Number);
-        out.unshift({ x: x + 0.5, y: y + 0.5 });
-      }
+      for (let n = cur; n; n = prev[n]) out.unshift(nodes[n]);
       return out;
     }
-    const [x, y] = cur.split(',').map(Number);
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      const n = `${x + dx},${y + dy}`;
-      if (!ok.has(n)) continue;
-      if (dx && dy && (!ok.has(`${x + dx},${y}`) || !ok.has(`${x},${y + dy}`))) continue;
-      const c = best + (dx && dy ? 1.41 : 1);
-      if (c < (cost.get(n) ?? Infinity)) { cost.set(n, c); prev.set(n, cur); open.add(n); }
+    done[cur] = true;
+    for (let n = 1; n < nodes.length; n++) {
+      if (done[n]) continue;
+      const c = cost[cur] + Math.hypot(nodes[n].x - nodes[cur].x, nodes[n].y - nodes[cur].y);
+      if (c < cost[n] - 1e-9 && sees(nodes[cur], nodes[n])) { cost[n] = c; prev[n] = cur; }
     }
   }
-  return null;
+}
+/** Distance from a point to the line between two others. */
+const gap = (a: Cell, b: Cell, p: Cell) => { const dx = b.x - a.x, dy = b.y - a.y, d = dx * dx + dy * dy, t = d ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / d)) : 0; return Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y); };
+/** Whoever already stands close to something, or wants to get close to it, may: those things shrink to fit. */
+const spare = (round: Solid[], from: Cell, to: Cell | null) => round.map((s) => ({ ...s, r: Math.min(s.r, Math.hypot(s.x - from.x, s.y - from.y) - 0.01, to ? Math.hypot(s.x - to.x, s.y - to.y) - 0.01 : Infinity) })).filter((s) => s.r > 0.05);
+/** Turning points around something round; the lines between them just touch it. */
+const ring = (s: Solid) => Array.from({ length: 12 }, (_, k) => { const a = (k * Math.PI) / 6, r = s.r / Math.cos(Math.PI / 12) + 1e-3; return { x: s.x + Math.cos(a) * r, y: s.y + Math.sin(a) * r }; });
+/** Half the hero's width. */
+const BODY = 0.25;
+/** Everything standing on the map that is walked around, the hero's own width included. */
+export function inTheWay(l: Level, gone: ReadonlySet<string>, props: Solid[], but?: Entity) {
+  const people = l.entities.filter((e) => e !== but && e.id !== but?.id && e.type !== 'door' && e.type !== 'raids' && present(e, gone)).map((e) => ({ x: e.x, y: e.y, r: (e.type === 'enemy' ? KIND[e.kind!].base * (e.scale ?? 1) : 0.4) + BODY }));
+  return { props: props.map((s) => ({ ...s, r: s.r + BODY })), people };
+}
+/** The walk a player expects: around pillars, statues and everybody but the one it leads to.
+ * Where they stand too close together to pass, it squeezes by, because only gates may ever stop the hero. */
+export function route(l: Level, gone: ReadonlySet<string>, from: Cell, to: Cell | Entity, props: Solid[]): Cell[] | null {
+  const who = 'id' in to ? to : undefined, direct = findPath(l, gone, from, to, !!who);
+  if (!direct) return null;
+  const { props: p, people } = inTheWay(l, gone, props, who), thin = (s: Solid[], k: number) => s.map((o) => ({ ...o, r: o.r * k }));
+  for (const all of [[...p, ...people], [...thin(p, 0.7), ...thin(people, 0.7)], [...thin(p, 0.4), ...thin(people, 0.4)]]) {
+    // Only what the walk runs into is looked at, until it runs into nothing more
+    let left = spare(all, from, who ?? null), way: Cell[] | null = direct;
+    for (const met: Solid[] = []; way; way = findPath(l, gone, from, to, !!who, met)) {
+      const line = [from, ...way], hit = left.filter((s) => way!.some((q, i) => gap(line[i], q, s) < s.r - 1e-6));
+      if (!hit.length) return way;
+      met.push(...hit); left = left.filter((s) => !hit.includes(s));
+    }
+  }
+  return direct;
+}
+/** Ends a walk `reach` short of `to`, on its last straight line. */
+export function stopShort(from: Cell, path: Cell[], to: Cell, reach: number): Cell[] {
+  const a = path.at(-2) ?? from, b = path.at(-1);
+  if (!b) return path;
+  const far = (t: number) => Math.hypot(a.x + (b.x - a.x) * t - to.x, a.y + (b.y - a.y) * t - to.y);
+  if (far(1) >= reach) return path;
+  if (far(0) <= reach) return path.slice(0, -1);
+  let lo = 0, hi = 1;
+  for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (far(m) > reach) lo = m; else hi = m; }
+  return [...path.slice(0, -1), { x: a.x + (b.x - a.x) * hi, y: a.y + (b.y - a.y) * hi }];
+}
+/** Cuts a walk into steps of at most one cell, with a step ending where stairs begin and end. */
+export function stepsOf(l: Level, from: Cell, path: Cell[]): Cell[] {
+  const out: Cell[] = [];
+  let a = from;
+  for (const b of path) {
+    const cuts = l.stairs.flatMap((s) => [s.x, s.x + s.w].map((x) => ({ t: (x - a.x) / (b.x - a.x), s }))).filter(({ t, s }) => { const y = a.y + (b.y - a.y) * t; return t > 0.001 && t < 0.999 && y >= s.y && y <= s.y + s.h; }).map((c) => c.t).sort((p, q) => p - q);
+    let t0 = 0;
+    for (const t1 of [...cuts, 1]) {
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * (t1 - t0) - 0.01));
+      for (let k = 1; k <= n; k++) { const t = t0 + ((t1 - t0) * k) / n; out.push(t === 1 ? { ...b } : { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
+      t0 = t1;
+    }
+    a = b;
+  }
+  return out;
 }
 
 /** Every value a boss goes through; one entry for everything else. */

@@ -56,10 +56,10 @@ export const QUESTS: Quest[] = [
     { text: 'Free the prisoner in the Gate of Bones', done: 'prisoner', at: ['gate', 'prisoner'] },
     { text: 'Meet Ione at the camp', done: 'ione-home', at: ['world', 'ione'] }] },
   { id: 'crown-q', name: 'The Number Nine', begin: 'prisoner', favor: 60, steps: [{ text: 'Beat the crowned skull in the Gate of Bones', done: 'skull999', at: ['gate', 'skull999'] }] },
-  { id: 'mill', name: 'The Quiet Mill', begin: 'mill-asked', favor: 40, steps: [
+  { id: 'mill', name: 'The Quiet Mill', begin: 'mill-asked|mill-done', favor: 40, steps: [
     { text: 'Clear the skeletons around the mill', done: 'm1&m2&m3', at: ['world', 'm1'] },
     { text: 'Tell the miller', done: 'mill-done', at: ['world', 'miller'] }] },
-  { id: 'cargo', name: 'Lost Cargo', begin: 'cargo-asked', favor: 80, steps: [
+  { id: 'cargo', name: 'Lost Cargo', begin: 'cargo-asked|cargo-done', favor: 80, steps: [
     { text: 'Find three crates on the beach', done: 'cargo1&cargo2&cargo3', at: ['world', 'cargo1'] },
     { text: 'Report to Captain Nestor', done: 'cargo-done', at: ['world', 'captain'] }] },
   { id: 'shrines', name: 'Three Cold Altars', begin: 'met-oracle', favor: 100, steps: [{ text: 'Wake all three shrines', done: 'sh-home&sh-cliff&sh-coast', at: ['world', 'sh-home'] }] },

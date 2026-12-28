@@ -2,6 +2,8 @@ import type { Floor, Stairs } from './types.ts';
 /** Grid cell (x right-down, y left-down) to world pixels. */
 export const TW = 64, TH = 32;
 export const iso = (x: number, y: number, z = 0) => ({ x: (x - y) * TW, y: (x + y) * TH - z });
+/** Draw order of something standing here. */
+export const depthOf = (x: number, y: number) => (x + y) * 10;
 export interface Rect { x: number; y: number; w: number; h: number }
 export const TILE = 1024;
 /** World rectangle covered by a map's painted backdrop, in whole tiles. */

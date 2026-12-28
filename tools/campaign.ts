@@ -17,7 +17,7 @@ const TODO = (goals: string[]) => `(async () => {
     const m = G.map(id), here = id === G.save.map, st = { ...G.state, pos: here ? G.state.pos : m.start };
     for (const e of reachable(m, st)) {
       const d = Math.hypot(e.x - st.pos.x, e.y - st.pos.y) + (here ? 0 : 1000);
-      if (e.type === 'npc') { const t = talkFor(e.id, (c) => holds(c, st.gone)); if (t?.set && goals.has(t.set) && !st.gone.has(t.set)) out.push({ map: id, id: e.id, d, k: 'npc' }); }
+      if (e.type === 'npc') { const t = talkFor(e.id, (c) => holds(c, st.gone)); if (t?.set && goals.has(t.set) && !st.gone.has(t.set)) out.push({ map: id, id: e.id, d: d - 500, k: 'npc' }); }
       else if (e.type === 'shrine') { if (goals.has(e.id) && holds(e.needs, st.gone) && !st.gone.has(e.id)) out.push({ map: id, id: e.id, d, k: 'shrine' }); }
       else if (e.type === 'door') { if (!G.save.seen.includes(e.to) && holds(e.needs, st.gone)) out.push({ map: id, id: e.id, to: e.to, d: d + 500, k: 'door' }); }
       else if (fights(e) && goals.has(e.id) && judge(st.power, e, st.gone) !== 'lose') out.push({ map: id, id: e.id, d: e.id === 'myra' ? 1e6 : e.times ? d + 3000 : d, k: 'fight' });
@@ -117,6 +117,21 @@ await finish({
     for (const [k, [peak, rms]] of Object.entries(r)) { assert.ok(peak > 0.02 && peak <= 1.05 && Number.isFinite(rms), `${k} peaks at ${peak}`); }
   },
   /** Frame times in the largest map at normal speed while walking. */
+  /** Taps while walking: a new place takes over at once, also when the hero was on the way to a fight. */
+  async walks() {
+    const foe = MAPS.keep.entities.filter((e) => e.type === 'enemy' && e.y > 20).sort((a, b) => b.x - a.x)[0];
+    const p = await open('', kept({ map: 'keep', pos: { x: 10.5, y: 21.5 }, power: 1e9, gone: ['reaper300', 'in-world', 'met-oracle', ...MAPS.keep.entities.filter((e) => e !== foe && (e.type === 'enemy' || e.type === 'item')).map((e) => e.id)], seen: ['gate', 'world', 'keep'] }));
+    await resume(p); await inMap(p, 'keep'); await idle(p); await p.waitForTimeout(900);
+    const go = async (x: number, y: number) => { const c = await js<{ x: number; y: number }>(p, `(() => { const w = s.cameras.main.worldView, k = s.scale.displaySize.width / w.width; return { x: ((${x} - ${y}) * 64 - w.x) * k, y: ((${x} + ${y}) * 32 - w.y) * k }; })()`); await p.mouse.click(c.x, c.y); };
+    const pos = () => js<{ x: number; y: number }>(p, '({ ...G.state.pos })');
+    await go(17.4, 22); await p.waitForTimeout(500); await go(11.5, 22.5);
+    const t = Date.now(); await idle(p); const a = await pos();
+    assert.ok(Math.hypot(a.x - 11.5, a.y - 22.5) < 0.1, `ended at ${JSON.stringify(a)}`); assert.ok(Date.now() - t < 2500, 'finished the old walk first');
+    await js(p, `(s.tap(s.views.get('${foe.id}')), 0)`); await p.waitForTimeout(450); await go(12.5, 21); await idle(p); const b = await pos();
+    assert.ok(Math.hypot(b.x - 12.5, b.y - 21) < 0.1, `ended at ${JSON.stringify(b)}`); assert.equal(await js(p, `G.state.gone.has('${foe.id}')`), false, 'fought although called away');
+    await js(p, `(s.tap(s.views.get('${foe.id}')), 0)`); await p.waitForTimeout(200); await js(p, `(s.tap(s.views.get('${foe.id}')), 0)`); await idle(p); assert.equal(await js(p, `G.state.gone.has('${foe.id}')`), true, 'a double tap lost the fight');
+    await p.context().close();
+  },
   async frames() {
     const p = await open('', kept({ map: 'world', power: 5e6, gone: ['reaper300', 'in-world'], seen: ['gate', 'world'] })); await resume(p); await inMap(p, 'world'); await idle(p);
     await p.evaluate(`(() => { window.f = []; let t = performance.now(); const k = (n) => { f.push(n - t); t = n; requestAnimationFrame(k); }; requestAnimationFrame(k); })()`);

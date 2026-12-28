@@ -6,16 +6,17 @@ import type { Line } from '../../content/story.ts';
 import { audio } from '../audio.ts';
 import type { Music } from '../audio.ts';
 import { speedOf } from '../core/economy.ts';
-import { TILE, boundsOf, iso } from '../core/iso.ts';
-import { findPath, format, gateOpen, holds, judge, present, resolve, stageOf, stages, valueNow } from '../core/rules.ts';
+import { TILE, boundsOf, depthOf, iso } from '../core/iso.ts';
+import { findPath, format, gateOpen, holds, judge, present, resolve, stageOf, route, stages, stepsOf, stopShort, valueNow } from '../core/rules.ts';
 import type { State } from '../core/rules.ts';
-import type { Cell, Decor, Entity, MapDef } from '../core/types.ts';
+import type { Cell, Decor, Entity, MapDef, Solid } from '../core/types.ts';
 import { G } from '../game.ts';
 import { loadStrips, makeAnims, stripsFor, play, pose, variantOf } from './anims.ts';
 import { Badge, Plate } from './badge.ts';
 import { dress } from './dress.ts';
 import { Fx, makeFxTextures } from './fx.ts';
 import { dressGate } from './gate-decor.ts';
+import { solidsOf } from './solids.ts';
 import { Hero } from './hero.ts';
 import { speak } from './speech.ts';
 import { ui } from '../ui/hud.ts';
@@ -35,7 +36,6 @@ function heightAt(x: number, y: number): number | null {
 /** The Kraken's arms stand in the sea beside the land. */
 const SEA = -150;
 const at = (c: Cell) => iso(c.x, c.y, heightAt(c.x, c.y) ?? (level.id === 'world' ? SEA : 0));
-export const depthOf = (x: number, y: number) => (x + y) * 10;
 
 const isBig = (e: Entity) => ['brute', 'reaper', 'skull', 'tentacle'].includes(e.kind!);
 
@@ -62,6 +62,9 @@ export class Realm extends Phaser.Scene {
   private leaving = false;
   private saveAt = 0;
   private queued: (() => void) | null = null;
+  /** Stops the walk under way, so the next tap can take over. */
+  private halt: (() => void) | null = null;
+  private solids: Solid[] = [];
   private trail: Phaser.GameObjects.Image[] = [];
 
   constructor() { super('realm'); }
@@ -112,7 +115,7 @@ export class Realm extends Phaser.Scene {
   create() {
     // Scene restarts reuse this object, so everything is reset here.
     this.views.clear(); this.gates.clear();
-    this.dir = 1; this.busy = true; this.queued = null; this.trail = []; this.modal = false; this.leaving = false; this.touring = false; this.tracks = null;
+    this.dir = 1; this.busy = true; this.queued = null; this.halt = null; this.solids = solidsOf(level); this.trail = []; this.modal = false; this.leaving = false; this.touring = false; this.tracks = null;
     if (!this.textures.exists('glow')) makeFxTextures(this);
     makeAnims(this);
     this.fx = new Fx(this);
@@ -504,28 +507,32 @@ export class Realm extends Phaser.Scene {
       const a = p.worldX / 64, b = (p.worldY + z) / 32, c = { x: (a + b) / 2, y: (b - a) / 2 };
       const h = heightAt(c.x, c.y);
       if (h === null || Math.abs(h - z) > 32) continue;
-      const path = findPath(level, this.st.gone, this.st.pos, c);
-      if (!path) return;
+      if (!findPath(level, this.st.gone, this.st.pos, c)) return;
       this.fx.ring(p.worldX, p.worldY, 4000, 0xbfefff, 0.45, 400);
-      this.run(() => this.walk(path));
+      this.run(async () => { await this.walk(route(level, this.st.gone, this.st.pos, c, this.solids) ?? []); });
       return;
     }
   }
-  /** One action at a time; the latest tap made meanwhile runs next. */
+  /** One action at a time. A tap takes over from a walk at once, and waits for anything else to end. */
   private run(job: () => Promise<void>) {
-    if (this.busy) { this.queued = () => this.run(job); return; }
+    if (this.busy) { this.queued = () => this.run(job); this.halt?.(); return; }
     this.busy = true;
     void job().then(() => { this.busy = false; const q = this.queued; this.queued = null; if (!this.modal && !this.leaving) q?.(); });
   }
 
   // ---------- actions ----------
 
-  private async walk(path: Cell[], quick = false) {
-    if (!path.length) return;
+  /** False when another tap took over on the way. */
+  private async walk(way: Cell[], quick = false): Promise<boolean> {
+    const path = stepsOf(level, this.st.pos, way), going = this.going;
+    this.going = false;
+    if (!path.length) return true;
     const pts = path.map(at), haste = speedOf(G.save);
     this.dots([{ x: this.hero.x, y: this.hero.y }, ...pts]);
-    await this.wait(quick ? 40 : 160);
-    for (let i = 0; i < path.length; i++) {
+    let stopped = false;
+    this.halt = () => { stopped = true; };
+    if (!going) await this.wait(quick ? 40 : 160);
+    for (let i = 0; i < path.length && !stopped; i++) {
       const p = pts[i], d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y * 2, p.x, p.y * 2);
       if (Math.abs(p.x - this.hero.x) > 4) this.face(p.x);
       this.hero.play('hero-walk', this.dir);
@@ -534,11 +541,24 @@ export class Realm extends Phaser.Scene {
       this.shadow.setDepth(this.hero.depth - 1);
       if (i % 2 === 0) audio.step();
       // Long walks pick up speed, so crossing the world never drags
-      await this.tween({ targets: this.hero, x: p.x, y: p.y, duration: (d / ((quick ? 620 : 430) * haste * Math.min(1.9, 1 + Math.max(0, path.length - 6) * 0.06))) * 1000 });
-      this.st.pos = { ...path[i] };
+      const from = this.st.pos, to = path[i], done = await this.stride({ targets: this.hero, x: p.x, y: p.y, duration: (d / ((quick ? 620 : 430) * haste * Math.min(1.9, 1 + Math.max(0, path.length - 6) * 0.06))) * 1000 });
+      if (done < 1) stopped = true;
+      this.st.pos = { x: from.x + (to.x - from.x) * done, y: from.y + (to.y - from.y) * done };
       this.setHeroDepth();
     }
+    this.halt = null;
+    this.going = stopped;
     this.stand();
+    return !stopped;
+  }
+  /** Already on the move when the next walk starts, so it needs no wind-up. */
+  private going = false;
+  /** One step. Resolves with how much of it was made. */
+  private stride(cfg: Phaser.Types.Tweens.TweenBuilderConfig) {
+    return new Promise<number>((r) => {
+      const t = this.tweens.add({ ...cfg, onComplete: () => r(1) });
+      this.halt = () => { this.halt = null; const p = t.progress; t.stop(); r(Math.min(p, 0.999)); };
+    });
   }
   private dots(pts: { x: number; y: number }[]) {
     this.trail.forEach((d) => d.destroy());
@@ -557,20 +577,18 @@ export class Realm extends Phaser.Scene {
   private async interact(v: View) {
     const { e } = v;
     if (this.st.gone.has(e.id)) return;
-    const path = findPath(level, this.st.gone, this.st.pos, e, true);
+    const path = route(level, this.st.gone, this.st.pos, e, this.solids);
     if (!path) {
+      this.going = false;
       this.say('Something is still guarding the way');
       await this.tween({ targets: v.badge, x: v.badge.x + 9, duration: 50, yoyo: true, repeat: 3 });
       return;
     }
     const reach = e.type === 'enemy' ? KIND[e.kind!].reach * (e.scale ?? 1) : e.type === 'item' ? 1 : 1.5;
-    while (path.length && Math.hypot(path.at(-1)!.x - e.x, path.at(-1)!.y - e.y) < reach
-      && Math.hypot((path.at(-2) ?? this.st.pos).x - e.x, (path.at(-2) ?? this.st.pos).y - e.y) <= reach + 0.6) path.pop();
     const outcome = judge(this.st.power, e, this.st.gone), fight = e.type === 'enemy';
     // Weak enemies die fast; close fights keep the full show.
     const quick = fight && outcome === 'win' && valueNow(e, this.st.gone) * 3 < this.st.power;
-    await this.walk(path, quick);
-    if (this.leaving) return;
+    if (!(await this.walk(stopShort(this.st.pos, path, e, reach), quick)) || this.leaving) return;
     if (fight) this.hero.setDepth(Math.max(this.hero.depth, v.root.depth + 2)); // never fight from behind big wings
     this.face(v.root.x);
     this.stand();

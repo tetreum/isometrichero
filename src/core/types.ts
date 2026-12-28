@@ -46,6 +46,9 @@ export interface Entity {
   optional?: boolean;
 }
 
+/** Something round that the hero walks around, in cells. */
+export interface Solid extends Cell { r: number }
+
 /** Blocks `cells` until every guard in `guards` is gone. `art: 'none'` means the guards themselves block the way. */
 export interface Gate { id: string; cells: Cell[]; guards: string[]; art: string; look?: [x: number, y: number, flip: boolean, scale: number][] }
 

@@ -168,7 +168,7 @@ All six slices are built: the story can be played from the betrayal to either en
 |---|---|
 | `npm run dev` | Runs the game at http://localhost:5180 |
 | `npm test` | Rules, economy, saves, layout, and the solver on every map |
-| `npm run play` | Plays the whole game in Chrome in parallel stages, about 80 s. Add names to run some: `stage1` to `stage7`, `raid`, `saves`, `sound`, `frames` |
+| `npm run play` | Plays the whole game in Chrome in parallel stages, about 80 s. Add names to run some: `stage1` to `stage7`, `raid`, `saves`, `sound`, `walks`, `frames` |
 | `npm run phones` | Plays and measures the game on six phone and tablet screens, about 60 s. Names: `small tall wide low tablet tabletwide opening` |
 | `npm run phone` | Builds the game and serves it to phones on the same network, port 5181 |
 | `node tools/crowd.ts` | Lists numbers that lie over somebody else and proposes places |

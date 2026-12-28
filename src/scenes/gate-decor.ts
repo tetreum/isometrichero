@@ -1,8 +1,14 @@
-import type { Realm } from './realm.ts';
-import { depthOf } from './realm.ts';
+import { depthOf } from '../core/iso.ts';
+
+/** What placing a prop needs: the scene that draws it, or the list of solid things. */
+export interface Stage {
+  prop(key: string, x: number, y: number, o?: { z?: number; scale?: number; flip?: boolean; oy?: number; depth?: number; tint?: number }): unknown;
+  fire(x: number, y: number, blue?: boolean, scale?: number, z?: number): unknown;
+  portal(x: number, y: number, key: string, color: number): unknown;
+}
 
 /** Hand-placed props of the first dungeon, matching demo.mp4. The other maps use lists in content/maps plus src/scenes/dress.ts. */
-export function dressGate(s: Realm) {
+export function dressGate(s: Stage) {
   s.prop('temple', 10.6, 20.4, { scale: 1.16, oy: 0.86, depth: depthOf(10.5, 19) });
   s.fire(7.6, 19.6, true, 1.25, -40);
   // Junction, sword alcove and terraces
