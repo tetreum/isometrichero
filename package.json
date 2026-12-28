@@ -1,0 +1,29 @@
+{
+  "name": "isometric-hero",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite --port 5180 --strictPort",
+    "build": "tsc --noEmit && vite build --base=./",
+    "test": "vitest run",
+    "play": "node tools/campaign.ts",
+    "shots": "node tools/shots.ts",
+    "phone": "npm run build && vite preview --host --port 5181",
+    "phones": "node tools/phones.ts"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "^6.0.1",
+    "phaser": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

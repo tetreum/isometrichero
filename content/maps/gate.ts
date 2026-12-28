@@ -1,0 +1,60 @@
+import type { MapDef } from '../../src/core/types.ts';
+import { col, row } from './kit.ts';
+
+/** First dungeon, opening area. Mirrors demo.mp4: 2, 3, sword +12, the 10 you should not fight yet. */
+export const gateOfBones: MapDef = {
+  id: 'gate',
+  theme: 'marble',
+  goal: 'Defeat the Reaper and follow her through the red portal',
+  decor: [], // placed by hand in src/scenes/gate-decor.ts
+  name: 'The Gate of Bones',
+  startPower: 3,
+  start: { x: 10.5, y: 15.5 },
+  floors: [
+    { x: 9, y: 8, w: 3, h: 14, z: 0 },
+    { x: 1, y: 5, w: 19, h: 3, z: 0 },
+    { x: 3, y: 8, w: 5, h: 5, z: 0 },
+    { x: 6, y: -5, w: 3, h: 10, z: 0 },
+    { x: 2, y: -14, w: 11, h: 9, z: 0 },
+    { x: -9, y: -14, w: 11, h: 6, z: 0 },
+    { x: 14, y: 9, w: 7, h: 5, z: -64 },
+    { x: 14, y: 14, w: 7, h: 5, z: -64 },
+  ],
+  stairs: [{ x: 12, y: 10, w: 2, h: 3, fromZ: 0, toZ: -64 }],
+  gates: [
+    { id: 'sword-gate', cells: row(3, 8, 8), guards: ['bones3'], art: 'fence', look: [[4.35, 8.3, false, 0.92], [6.75, 8.3, false, 0.92]] },
+    { id: 'loot-gate', cells: row(14, 21, 14), guards: ['brute10'], art: 'fence', look: [[15.2, 14.3, false, 0.9], [17.5, 14.3, false, 0.9], [19.8, 14.3, false, 0.9]] },
+    { id: 'armor-gate', cells: col(13, 5, 8), guards: ['skel9a', 'skel9b'], art: 'fence', look: [[13.2, 6.5, true, 1.05]] },
+    { id: 'brute-way', cells: col(14, 9, 14), guards: ['brute10'], art: 'none' },
+    { id: 'north-way', cells: row(6, 9, 1), guards: ['skel9a', 'skel9b'], art: 'none' },
+    { id: 'plaza-way', cells: row(6, 9, -4), guards: ['caster78'], art: 'none' },
+    { id: 'temple-way', cells: row(2, 13, -8), guards: ['gatekeeper'], art: 'none' },
+    { id: 'prison-way', cells: col(-1, -14, -8), guards: ['priest50a', 'priest50b'], art: 'none' },
+  ],
+  blocked: [],
+  entities: [
+    { id: 'bones2', type: 'enemy', kind: 'bones', x: 10.5, y: 10.5, value: 2, gives: ['steel-sword'] },
+    { id: 'bones3', type: 'enemy', kind: 'skeleton', x: 5.8, y: 6.2, value: 3, gives: ['hoplite-chest'] },
+    { id: 'sword', type: 'item', art: 'sword_stone', x: 5.5, y: 10.5, value: 12, epic: true, gives: ['oathbreaker'] },
+    { id: 'brute10', type: 'enemy', kind: 'brute', x: 14.5, y: 11.5, value: 10 },
+    { id: 'skel5', type: 'enemy', kind: 'skeleton', x: 17.6, y: 9.7, value: 5 },
+    { id: 'skel4', type: 'enemy', kind: 'skeleton', x: 18.8, y: 12.6, value: 4 },
+    { id: 'chest20', type: 'item', art: 'chest_green', x: 15.2, y: 17.6, value: 20, gives: ['hoplite-helm'] },
+    { id: 'blades', type: 'item', art: 'blades', x: 17.3, y: 16.4, times: 2 },
+    { id: 'chest10', type: 'item', art: 'chest_red', x: 19.6, y: 16.2, value: 10 },
+    { id: 'skel9a', type: 'enemy', kind: 'skeleton', x: 6.8, y: 1.5, value: 9 },
+    { id: 'skel9b', type: 'enemy', kind: 'skeleton', x: 8.5, y: 1.5, value: 9 },
+    { id: 'armor30', type: 'item', art: 'armor', x: 15.5, y: 6.5, value: 30, gives: ['phoenix-chest'] },
+    { id: 'chest15', type: 'item', art: 'chest_green', x: 17.8, y: 6.5, value: 15, gives: ['phoenix-helm'] },
+    { id: 'caster78', type: 'enemy', kind: 'caster', x: 7.5, y: -3.5, value: 78, scale: 1.25, gives: ['shade-chest', 'shade-helm'] },
+    { id: 'gatekeeper', type: 'enemy', kind: 'brute', x: 7.2, y: -6.4, value: 144, scale: 1.4, label: 'Gatekeeper' },
+    { id: 'rival100', type: 'enemy', kind: 'rival', x: 12.2, y: -11.6, value: 100, gives: ['ember-chest', 'ember-helm'] },
+    { id: 'priest50a', type: 'enemy', kind: 'caster', x: 0.4, y: -10.9, value: 50, scale: 1.15 },
+    { id: 'priest50b', type: 'enemy', kind: 'caster', x: 0.3, y: -8.6, value: 50, scale: 1.15 },
+    { id: 'prisoner', type: 'item', art: 'prisoner', x: -2.4, y: -9.4, value: 60, tag: '!', optional: true },
+    // Optional: only beatable by coming back for the ×2 blades late.
+    { id: 'skull999', type: 'enemy', kind: 'skull', x: -6.5, y: -11.1, value: 999, label: 'Crown of Bone', optional: true },
+    { id: 'reaper300', type: 'enemy', kind: 'reaper', x: 7.9, y: -11.1, value: 300, label: 'The Reaper', final: true },
+    { id: 'gate-out', type: 'door', x: 7.6, y: -12.9, to: 'world', arrive: { x: 5.5, y: 17.5 }, needs: 'reaper300', locked: 'The Reaper holds the portal shut', label: 'Red Portal' },
+  ],
+};
